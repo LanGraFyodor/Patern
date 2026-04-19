@@ -5,10 +5,15 @@ import org.example.domain.BankAccount;
 import org.example.domain.Category;
 import org.example.domain.Operation;
 import org.example.domain.OperationType;
+import org.example.factory.BankAccountFactory;
+import org.example.factory.CategoryFactory;
+import org.example.factory.DefaultBankAccountFactory;
+import org.example.factory.DefaultCategoryFactory;
+import org.example.factory.DefaultOperationFactory;
+import org.example.factory.OperationFactory;
 import org.example.repository.Repository;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -17,26 +22,43 @@ public class FinanceServiceImpl implements FinanceService {
     private final Repository<BankAccount, UUID> accountRepository;
     private final Repository<Category, UUID> categoryRepository;
     private final Repository<Operation, UUID> operationRepository;
+    private final BankAccountFactory bankAccountFactory;
+    private final CategoryFactory categoryFactory;
+    private final OperationFactory operationFactory;
 
     @Inject
     public FinanceServiceImpl(
             Repository<BankAccount, UUID> accountRepository,
             Repository<Category, UUID> categoryRepository,
-            Repository<Operation, UUID> operationRepository) {
+            Repository<Operation, UUID> operationRepository,
+            BankAccountFactory bankAccountFactory,
+            CategoryFactory categoryFactory,
+            OperationFactory operationFactory) {
         this.accountRepository = accountRepository;
         this.categoryRepository = categoryRepository;
         this.operationRepository = operationRepository;
+        this.bankAccountFactory = bankAccountFactory;
+        this.categoryFactory = categoryFactory;
+        this.operationFactory = operationFactory;
+    }
+
+    public FinanceServiceImpl(
+            Repository<BankAccount, UUID> accountRepository,
+            Repository<Category, UUID> categoryRepository,
+            Repository<Operation, UUID> operationRepository) {
+        this(accountRepository, categoryRepository, operationRepository,
+                new DefaultBankAccountFactory(), new DefaultCategoryFactory(), new DefaultOperationFactory());
     }
 
     @Override
     public BankAccount createAccount(String name, BigDecimal initialBalance) {
-        BankAccount account = new BankAccount(name, initialBalance);
+        BankAccount account = bankAccountFactory.create(name, initialBalance);
         return accountRepository.save(account);
     }
 
     @Override
     public Category createCategory(String name, OperationType type) {
-        Category category = new Category(type, name);
+        Category category = categoryFactory.create(name, type);
         return categoryRepository.save(category);
     }
 
@@ -47,15 +69,9 @@ public class FinanceServiceImpl implements FinanceService {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Категория не найдена"));
 
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Сумма должна быть положительной");
-        }
-
-        Operation operation = new Operation(category.getType(), accountId, amount, LocalDateTime.now(), description,
-                categoryId);
+        Operation operation = operationFactory.create(category.getType(), accountId, categoryId, amount, description);
         operationRepository.save(operation);
 
-        // Update balance
         if (category.getType() == OperationType.INCOME) {
             account.setBalance(account.getBalance().add(amount));
         } else {

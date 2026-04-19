@@ -1,5 +1,8 @@
 package org.example.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Objects;
 import java.util.UUID;
 
@@ -8,7 +11,11 @@ public class Category {
     private final OperationType type;
     private String name;
 
-    public Category(UUID id, OperationType type, String name) {
+    @JsonCreator
+    public Category(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("type") OperationType type,
+            @JsonProperty("name") String name) {
         this.id = id;
         this.type = type;
         this.name = name;

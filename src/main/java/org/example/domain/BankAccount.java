@@ -1,5 +1,8 @@
 package org.example.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
@@ -9,7 +12,11 @@ public class BankAccount {
     private String name;
     private BigDecimal balance;
 
-    public BankAccount(UUID id, String name, BigDecimal balance) {
+    @JsonCreator
+    public BankAccount(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("name") String name,
+            @JsonProperty("balance") BigDecimal balance) {
         this.id = id;
         this.name = name;
         this.balance = balance;

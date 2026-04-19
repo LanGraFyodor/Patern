@@ -1,5 +1,8 @@
 package org.example.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -14,8 +17,15 @@ public class Operation {
     private final String description;
     private final UUID categoryId;
 
-    public Operation(UUID id, OperationType type, UUID bankAccountId, BigDecimal amount, LocalDateTime date,
-            String description, UUID categoryId) {
+    @JsonCreator
+    public Operation(
+            @JsonProperty("id") UUID id,
+            @JsonProperty("type") OperationType type,
+            @JsonProperty("bankAccountId") UUID bankAccountId,
+            @JsonProperty("amount") BigDecimal amount,
+            @JsonProperty("date") LocalDateTime date,
+            @JsonProperty("description") String description,
+            @JsonProperty("categoryId") UUID categoryId) {
         this.id = id;
         this.type = type;
         this.bankAccountId = bankAccountId;
